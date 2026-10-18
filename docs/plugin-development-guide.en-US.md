@@ -419,3 +419,7 @@ Run the applicable cases and record actual results, host/API and plugin versions
 | Performance | Realistic library size, multiple idle plugins, no repeated full package verification, early usable UI and bounded list rendering |
 
 Final handoff includes the complete source archive, install archive, both hashes, exact version, build commands or an explicit no-build statement, dependencies/licenses, known limitations and this completed checklist. Compatibility claims must list the ME versions actually tested. Publication status must match the plugin center and be verified by downloading and installing the published package.
+
+## Selection-only dialogs
+
+An API 2 plugin may set workspace.placement to 'none' and presentation to 'dialog', with no platform field. ME creates no permanent navigation entry for this workspace; open it through a selection command. Do not use creator-toolbar for a media-selection plugin. Both publication validation and ME hosts supporting this capability accept this combination. Combining 'none' with page presentation or a platform is invalid.
