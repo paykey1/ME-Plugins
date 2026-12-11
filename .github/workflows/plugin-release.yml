@@ -68,6 +68,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -85,6 +86,18 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           PLUGIN_BUILD_TOKEN: ${{ secrets.PLUGIN_BUILD_TOKEN }}
           CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+      - name: Remove temporary artifact after successful publication
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $artifactIds = gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --jq '.artifacts[] | select(.name == "distributable") | .id'
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to list temporary build artifacts' }
+          foreach ($artifactId in $artifactIds) {
+            gh api --method DELETE "repos/${{ github.repository }}/actions/artifacts/$artifactId"
+            if ($LASTEXITCODE -ne 0) { throw 'Unable to remove temporary build artifact' }
+          }
   failure:
     needs: [package, publish]
     if: always() && (needs.package.result == 'failure' || needs.publish.result == 'failure') && needs.package.outputs.submission != ''
